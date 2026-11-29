@@ -35,6 +35,21 @@ pipeline {
                 '''
             }
         }
+        stage('E2E') {
+            agent {
+                docker {
+                    image 'mcr.microsoft.com/playwright:v1.65.1-jammy'
+                    reuseNode true
+                }
+            }
+            steps {
+                sh '''
+                    npx --yes serve -s dist -l 3000 &
+                    sleep 5
+                    CI_ENVIRONMENT_URL=http://127.0.0.1:3000 npx playwright test
+                '''
+            }
+        }
     }
     post {
         always {
