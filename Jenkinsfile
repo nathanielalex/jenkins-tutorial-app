@@ -44,7 +44,7 @@ pipeline {
             }
             steps {
                 sh '''
-                    npx --yes serve -s dist -l 3000 &
+                    npx --no-install serve -s dist -l 3000 &
                     sleep 5
                     CI_ENVIRONMENT_URL=http://127.0.0.1:3000 npx playwright test
                 '''
@@ -54,6 +54,7 @@ pipeline {
     post {
         always {
             junit 'test-results/junit.xml'
+            publishHTML([allowMissing: false, alwaysLinkToLastBuild: false, icon: '', keepAll: false, reportDir: 'playwright-report', reportFiles: 'index.html', reportName: 'Playwright HTML Report', reportTitles: '', useWrapperFileDirectly: true])
         }
     }
 }
