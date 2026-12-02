@@ -32,7 +32,7 @@ pipeline {
                     steps {
                         echo "Test stage"
                         sh '''
-                            test -f index/index.html
+                            test -f dist/index.html
                             npm test
                         '''
                     }
