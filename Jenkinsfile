@@ -1,13 +1,16 @@
 pipeline {
     agent any
 
-    // testing Poll SCM
-
     stages {
+        stage('Docker') {
+            steps {
+                sh 'docker build -t my-playwright .'
+            }
+        }
         stage('Build') {
             agent {
                 docker {
-                    image 'node:24-alpine'
+                    image 'my-playwright'
                     reuseNode true
                 }
             }
@@ -27,7 +30,7 @@ pipeline {
                 stage('Unit Test') {
                     agent {
                         docker {
-                            image 'node:24-alpine'
+                            image 'my-playwright'
                             reuseNode true
                         }
                     }
@@ -47,13 +50,13 @@ pipeline {
                 stage('E2E') {
                     agent {
                         docker {
-                            image 'mcr.microsoft.com/playwright:v1.65.1-jammy'
+                            image 'my-playwright'
                             reuseNode true
                         }
                     }
                     steps {
                         sh '''
-                            npx --no-install serve -s dist -l 3000 &
+                            serve -s dist -l 3000 &
                             sleep 5
                             CI_ENVIRONMENT_URL=http://127.0.0.1:3000 npx playwright test
                         '''
