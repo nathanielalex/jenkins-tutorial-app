@@ -2,19 +2,6 @@ pipeline {
     agent any
 
     stages {
-        stage('AWS') {
-            agent {
-                docker {
-                    image 'amazon/aws-cli'
-                    args "--entrypoint=''"
-                }
-            }
-            steps {
-                sh '''
-                    aws --version
-                '''
-            }
-        }
         stage('Build') {
             agent {
                 docker {
@@ -74,6 +61,33 @@ pipeline {
                             publishHTML([allowMissing: false, alwaysLinkToLastBuild: false, icon: '', keepAll: false, reportDir: 'playwright-report', reportFiles: 'index.html', reportName: 'Playwright HTML Report', reportTitles: '', useWrapperFileDirectly: true])
                         }
                     }
+                }
+            }
+        }
+        stage('AWS') {
+            agent {
+                docker {
+                    image 'amazon/aws-cli'
+                    reuseNode true
+                    args "--entrypoint=''"
+                }
+            }
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'my-aws',
+                        usernameVariable: 'AWS_ACCESS_KEY_ID',
+                        passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+                    ),
+                    string(
+                        credentialsId: 'jenkins-tutorial-s3-bucket',
+                        variable: 'AWS_S3_BUCKET'
+                    )
+                ]) {
+                    sh '''
+                        aws --version
+                        aws s3 sync dist "s3://$AWS_S3_BUCKET" --delete
+                    '''
                 }
             }
         }
