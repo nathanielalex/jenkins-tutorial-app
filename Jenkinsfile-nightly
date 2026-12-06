@@ -7,5 +7,10 @@ pipeline {
                 sh 'docker build -t my-playwright .'
             }
         }
+        stage('Pull AWS CLI image') {
+            steps {
+                sh 'docker pull amazon/aws-cli'
+            }
+        }
     }
 }
