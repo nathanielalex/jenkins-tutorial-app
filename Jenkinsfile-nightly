@@ -2,14 +2,10 @@ pipeline {
     agent any
 
     stages {
-        stage('Build Docker image') {
+        stage('Build Docker images') {
             steps {
-                sh 'docker build -t my-playwright .'
-            }
-        }
-        stage('Pull AWS CLI image') {
-            steps {
-                sh 'docker pull amazon/aws-cli'
+                sh 'docker build -f ci/Dockerfile-playwright -t my-playwright ci'
+                sh 'docker build -f ci/Dockerfile-aws-cli -t my-aws-cli ci'
             }
         }
     }
