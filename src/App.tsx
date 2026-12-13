@@ -2,6 +2,8 @@ import logo from "./logo.svg";
 import "./App.css";
 
 function App() {
+  const appVersion = import.meta.env.VITE_APP_VERSION || "1";
+
   return (
     <div className="App">
       <header className="App-header">
@@ -15,7 +17,7 @@ function App() {
           Learn Jenkins on Udemy
         </a>
       </header>
-      <p>Application version: 1</p>
+      <p>Application version: {appVersion}</p>
     </div>
   );
 }

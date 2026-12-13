@@ -2,6 +2,7 @@ pipeline {
     agent any
 
     environment {
+        VITE_APP_VERSION = "1.0.$BUILD_ID"
         REACT_APP_VERSION = "1.0.$BUILD_ID"
         APP_NAME = 'jenkinstutorialapp'
         AWS_ECS_CLUSTER = 'JenkinsTutorialApp-Cluster-Prod'

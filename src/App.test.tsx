@@ -11,8 +11,9 @@ describe("App", () => {
   });
 
   it("displays the application version correctly", () => {
+    const expectedVersion = import.meta.env.VITE_APP_VERSION || "1";
     render(<App />);
-    const version = screen.getByText("Application version: 1");
+    const version = screen.getByText(`Application version: ${expectedVersion}`);
     expect(version).toBeVisible();
   });
 });
