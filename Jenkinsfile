@@ -3,7 +3,6 @@ pipeline {
 
     environment {
         VITE_APP_VERSION = "1.0.$BUILD_ID"
-        REACT_APP_VERSION = "1.0.$BUILD_ID"
         APP_NAME = 'jenkinstutorialapp'
         AWS_ECS_CLUSTER = 'JenkinsTutorialApp-Cluster-Prod'
         AWS_ECS_SERVICE_PROD = 'JenkinsTutorialApp-Service-Prod'
@@ -82,9 +81,23 @@ pipeline {
                 }
             }
             steps {
-                sh '''
-                    docker build -t $APP_NAME:$REACT_APP_VERSION .
-                '''
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'my-aws',
+                        usernameVariable: 'AWS_ACCESS_KEY_ID',
+                        passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+                    ),
+                    string(
+                        credentialsId: 'aws-docker-registry',
+                        variable: 'AWS_DOCKER_REGISTRY'
+                    )
+                ]) {
+                    sh '''
+                        docker build -t $AWS_DOCKER_REGISTRY/$APP_NAME:$VITE_APP_VERSION .
+                        aws ecr get-login-password | docker login --username AWS --password-stdin $AWS_DOCKER_REGISTRY
+                        docker push $AWS_DOCKER_REGISTRY/$APP_NAME:$VITE_APP_VERSION
+                    '''
+                }
             }
         }
         stage('Deploy to AWS') {
