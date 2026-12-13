@@ -120,13 +120,26 @@ pipeline {
                         passwordVariable: 'AWS_SECRET_ACCESS_KEY'
                     ),
                     string(
+                        credentialsId: 'aws-docker-registry',
+                        variable: 'AWS_DOCKER_REGISTRY'
+                    ),
+                    string(
                         credentialsId: 'aws-default-region',
                         variable: 'AWS_DEFAULT_REGION'
+                    ),
+                    string(
+                        credentialsId: 'aws-ecs-execution-role-arn',
+                        variable: 'AWS_ECS_EXECUTION_ROLE_ARN'
                     )
                 ]) {
                     sh '''
                         aws --version
-                        LATEST_TD_REVISION=$(aws ecs register-task-definition --cli-input-json file://aws/task-definition-prod.json --query 'taskDefinition.revision' --output text)
+                        sed -e "s|#DOCKER_REGISTRY#|$AWS_DOCKER_REGISTRY|g" \
+                            -e "s|#APP_NAME#|$APP_NAME|g" \
+                            -e "s|#APP_VERSION#|$VITE_APP_VERSION|g" \
+                            -e "s|#EXECUTION_ROLE_ARN#|$AWS_ECS_EXECUTION_ROLE_ARN|g" \
+                            aws/task-definition-prod.json > /tmp/task-definition-prod.json
+                        LATEST_TD_REVISION=$(aws ecs register-task-definition --cli-input-json file:///tmp/task-definition-prod.json --query 'taskDefinition.revision' --output text)
                         aws ecs update-service --cluster $AWS_ECS_CLUSTER --service $AWS_ECS_SERVICE_PROD --task-definition $AWS_ECS_TD_PROD:$LATEST_TD_REVISION
                         aws ecs wait services-stable --cluster $AWS_ECS_CLUSTER --services $AWS_ECS_SERVICE_PROD
                     '''

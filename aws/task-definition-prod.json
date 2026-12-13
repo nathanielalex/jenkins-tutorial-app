@@ -6,7 +6,7 @@
     "containerDefinitions": [
         {
             "name": "JenkinsTutorialApp",
-            "image": "nginx:stable-alpine",
+            "image": "#DOCKER_REGISTRY#/#APP_NAME#:#APP_VERSION#",
             "portMappings": [
                 {
                     "name": "nginx-80-tcp",
@@ -23,5 +23,5 @@
     "networkMode": "awsvpc",
     "memory": "512",
     "cpu": "256",
-    "executionRoleArn": ""
+    "executionRoleArn": "#EXECUTION_ROLE_ARN#"
 }
