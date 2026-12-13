@@ -64,7 +64,7 @@ pipeline {
                 }
             }
         }
-        stage('AWS') {
+        stage('Deploy to AWS') {
             agent {
                 docker {
                     image 'amazon/aws-cli'
@@ -80,13 +80,13 @@ pipeline {
                         passwordVariable: 'AWS_SECRET_ACCESS_KEY'
                     ),
                     string(
-                        credentialsId: 'jenkins-tutorial-s3-bucket',
-                        variable: 'AWS_S3_BUCKET'
+                        credentialsId: 'aws-default-region',
+                        variable: 'AWS_DEFAULT_REGION'
                     )
                 ]) {
                     sh '''
                         aws --version
-                        aws s3 sync dist "s3://$AWS_S3_BUCKET" --delete
+                        aws ecs register-task-definition --cli-input-json file://aws/task-definition-prod.json
                     '''
                 }
             }
