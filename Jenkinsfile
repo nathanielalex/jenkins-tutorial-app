@@ -90,6 +90,10 @@ pipeline {
                     string(
                         credentialsId: 'aws-docker-registry',
                         variable: 'AWS_DOCKER_REGISTRY'
+                    ),
+                    string(
+                        credentialsId: 'aws-default-region',
+                        variable: 'AWS_DEFAULT_REGION'
                     )
                 ]) {
                     sh '''
